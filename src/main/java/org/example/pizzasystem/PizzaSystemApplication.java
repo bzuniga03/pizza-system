@@ -1,0 +1,13 @@
+package org.example.pizzasystem;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class PizzaSystemApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.run(PizzaSystemApplication.class, args);
+    }
+
+}
