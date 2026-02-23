@@ -1,4 +1,4 @@
-package org.example.pizzasystem;
+package org.example.pizzasystem.workflow;
 
 import io.littlehorse.sdk.wfsdk.WfRunVariable;
 import io.littlehorse.sdk.wfsdk.Workflow;

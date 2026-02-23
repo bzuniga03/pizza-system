@@ -1,4 +1,4 @@
-package org.example.pizzasystem;
+package org.example.pizzasystem.worker;
 
 import io.littlehorse.sdk.worker.LHTaskMethod;
 

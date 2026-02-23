@@ -1,6 +1,7 @@
-package org.example.pizzasystem;
+package org.example.pizzasystem.startup;
 
 import io.littlehorse.sdk.common.proto.LittleHorseGrpc.LittleHorseBlockingStub;
+import org.example.pizzasystem.workflow.PizzaOrderWorkflow;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.core.annotation.Order;

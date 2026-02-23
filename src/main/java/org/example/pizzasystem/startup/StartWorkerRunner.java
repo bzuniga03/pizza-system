@@ -1,5 +1,6 @@
-package org.example.pizzasystem;
+package org.example.pizzasystem.startup;
 
+import org.example.pizzasystem.worker.PizzaOrderWorker;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.core.annotation.Order;
