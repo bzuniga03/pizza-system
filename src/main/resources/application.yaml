@@ -1,0 +1,23 @@
+spring:
+  profiles:
+    active: ${ENVIRONMENT:local}
+  application:
+    name: pizza-system
+  datasource:
+    url: ${DATABASE_URL}
+    username: ${DATABASE_USERNAME}
+    password: ${DATABASE_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    show-sql: false
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate:
+        format_sql: true
+
+server:
+  port: ${SERVER_PORT:8080}
+  servlet:
+    contextPath: "/api/pizza-system"
