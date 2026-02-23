@@ -2,6 +2,7 @@ package org.example.pizzasystem.config;
 
 import io.littlehorse.sdk.common.config.LHConfig;
 import io.littlehorse.sdk.common.proto.LittleHorseGrpc.LittleHorseBlockingStub;
+import org.example.pizzasystem.service.OrderService;
 import org.example.pizzasystem.worker.PizzaOrderWorker;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -20,7 +21,7 @@ public class LittleHorseConfig {
     }
 
     @Bean
-    public PizzaOrderWorker pizzaOrderWorker(LHConfig lhConfig) {
-        return new PizzaOrderWorker(lhConfig);
+    public PizzaOrderWorker pizzaOrderWorker(LHConfig lhConfig, OrderService orderService) {
+        return new PizzaOrderWorker(lhConfig, orderService);
     }
 }

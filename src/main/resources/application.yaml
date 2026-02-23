@@ -16,6 +16,8 @@ spring:
     properties:
       hibernate:
         format_sql: true
+  flyway:
+    enabled: false
 
 server:
   port: ${SERVER_PORT:8080}

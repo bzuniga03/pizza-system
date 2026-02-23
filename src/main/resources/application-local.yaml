@@ -5,4 +5,4 @@ spring:
     driver-class-name: org.postgresql.Driver
     username: ${POSTGRES_USERNAME:postgres}
     password: ${POSTGRES_PASSWORD:postgres}
-    url: jdbc:postgresql://localhost:5432/public
+    url: jdbc:postgresql://localhost:5454/pizzasystem
