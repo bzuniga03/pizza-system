@@ -1,7 +1,11 @@
 package org.example.pizzasystem.worker;
 
 import io.littlehorse.sdk.worker.LHTaskMethod;
+import io.littlehorse.sdk.worker.WorkerContext;
+import org.example.pizzasystem.domain.Order;
 import org.example.pizzasystem.domain.OrderStatus;
+import org.example.pizzasystem.domain.PizzaSize;
+import org.example.pizzasystem.domain.PizzaType;
 import org.example.pizzasystem.service.OrderService;
 import org.springframework.stereotype.Component;
 
@@ -26,10 +30,15 @@ public class PizzaOrderTask {
     }
 
     @LHTaskMethod("create-order")
-    public String createOrder(String orderId, String pizzaType, String size) {
+    public String createOrder(String orderId, String pizzaType, String size, WorkerContext workerContext) {
         System.out.println("Created order " + orderId + ": " + pizzaType + " " + size);
-        sleep(1);
-        orderService.updateOrderStatus(orderId, OrderStatus.CREATED);
+        Order order = new Order();
+        order.setId(java.util.UUID.fromString(orderId));
+        order.setPizzaType(PizzaType.valueOf(pizzaType));
+        order.setSize(PizzaSize.valueOf(size));
+        order.setStatus(OrderStatus.CREATED);
+        order.setWfRunId(workerContext.getWfRunId().getId());
+        orderService.saveOrder(order);
         return "created";
     }
 

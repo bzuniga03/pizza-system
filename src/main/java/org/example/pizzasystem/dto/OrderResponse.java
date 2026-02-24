@@ -26,4 +26,15 @@ public record OrderResponse(
                 order.getCreatedAt()
         );
     }
+
+    public static OrderResponse from(CreateOrderRequest request, String wfRunId) {
+        return new OrderResponse(
+                request.orderId(),
+                request.pizzaType(),
+                request.size(),
+                OrderStatus.CREATED,
+                wfRunId,
+                Instant.now()
+        );
+    }
 }

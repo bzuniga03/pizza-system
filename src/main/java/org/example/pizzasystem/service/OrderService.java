@@ -27,29 +27,23 @@ public class OrderService {
         this.littleHorseBlockingStub = littleHorseBlockingStub;
     }
 
-    @Transactional
     public OrderResponse createOrder(CreateOrderRequest request) {
-
-        Order order = new Order();
-        order.setId(request.orderId());
-        order.setPizzaType(request.pizzaType());
-        order.setSize(request.size());
-        order.setStatus(OrderStatus.CREATED);
-        order = orderRepository.save(order);
-
         RunWfRequest wfRequest = RunWfRequest.newBuilder()
                 .setWfSpecName(PizzaOrderWorkflow.WF_SPEC_NAME)
-                .putVariables("order-id", LHLibUtil.objToVarVal(order.getId().toString()))
+                .putVariables("order-id", LHLibUtil.objToVarVal(request.orderId().toString()))
                 .putVariables("pizza-type", LHLibUtil.objToVarVal(request.pizzaType().name()))
                 .putVariables("size", LHLibUtil.objToVarVal(request.size().name()))
                 .build();
 
         WfRun wfRun = littleHorseBlockingStub.runWf(wfRequest);
         String wfRunId = wfRun.getId().getId();
-        order.setWfRunId(wfRunId);
-        orderRepository.save(order);
 
-        return OrderResponse.from(order);
+        return OrderResponse.from(request, wfRunId);
+    }
+
+    @Transactional
+    public void saveOrder(Order order) {
+        orderRepository.save(order);
     }
 
     @Transactional
