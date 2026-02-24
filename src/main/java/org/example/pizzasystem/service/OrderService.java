@@ -13,6 +13,8 @@ import org.example.pizzasystem.repository.OrderRepository;
 import org.example.pizzasystem.workflow.PizzaOrderWorkflow;
 import org.springframework.stereotype.Service;
 
+import java.util.UUID;
+
 @Service
 public class OrderService {
 
@@ -29,6 +31,7 @@ public class OrderService {
     public OrderResponse createOrder(CreateOrderRequest request) {
 
         Order order = new Order();
+        order.setId(request.orderId());
         order.setPizzaType(request.pizzaType());
         order.setSize(request.size());
         order.setStatus(OrderStatus.CREATED);
@@ -51,7 +54,7 @@ public class OrderService {
 
     @Transactional
     public void updateOrderStatus(String orderId, OrderStatus status) {
-        Long id = Long.parseLong(orderId);
+        UUID id = UUID.fromString(orderId);
         orderRepository.findById(id).ifPresent(order -> {
             order.setStatus(status);
             orderRepository.save(order);

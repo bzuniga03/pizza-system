@@ -1,6 +1,6 @@
 CREATE TABLE orders
 (
-    id         BIGSERIAL PRIMARY KEY,
+    id         UUID PRIMARY KEY,
     pizza_type VARCHAR(32) NOT NULL,
     size       VARCHAR(32) NOT NULL,
     status     VARCHAR(32) NOT NULL,

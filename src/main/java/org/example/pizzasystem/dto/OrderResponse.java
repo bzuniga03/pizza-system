@@ -6,9 +6,10 @@ import org.example.pizzasystem.domain.PizzaSize;
 import org.example.pizzasystem.domain.PizzaType;
 
 import java.time.Instant;
+import java.util.UUID;
 
 public record OrderResponse(
-        Long id,
+        UUID id,
         PizzaType pizzaType,
         PizzaSize size,
         OrderStatus status,

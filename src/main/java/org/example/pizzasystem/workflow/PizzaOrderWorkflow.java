@@ -13,7 +13,7 @@ public class PizzaOrderWorkflow {
     }
 
     static void wfLogic(WorkflowThread wf) {
-        WfRunVariable orderId = wf.declareStr("order-id").required();
+        WfRunVariable orderId = wf.declareStr("order-id").required().searchable();
         WfRunVariable pizzaType = wf.declareStr("pizza-type").required();
         WfRunVariable size = wf.declareStr("size").required();
 
