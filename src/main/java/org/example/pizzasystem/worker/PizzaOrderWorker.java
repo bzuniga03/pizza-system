@@ -8,7 +8,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class PizzaOrderWorker {
-    private static final List<String> TASKS = List.of("create-order", "confirm-payment", "prepare-pizza", "bake-pizza", "deliver-pizza");
+    private static final List<String> TASKS = List.of(
+            "create-order", "confirm-payment", "get-duration", "cancel-order", "prepare-pizza", "bake-pizza", "deliver-pizza", "notify-order-failed");
     private final List<LHTaskWorker> workers = new ArrayList<>();
 
     public PizzaOrderWorker(LHConfig config, OrderService orderService) {

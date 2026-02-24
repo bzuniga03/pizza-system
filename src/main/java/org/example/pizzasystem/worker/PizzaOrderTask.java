@@ -13,6 +13,8 @@ import org.springframework.stereotype.Component;
 
 import java.util.concurrent.TimeUnit;
 
+import static java.util.UUID.*;
+
 @Component
 public class PizzaOrderTask {
 
@@ -37,7 +39,7 @@ public class PizzaOrderTask {
     public String createOrder(String orderId, String pizzaType, String size, WorkerContext workerContext) {
         log.info("Created order {}: {} {}", orderId, pizzaType, size);
         Order order = new Order();
-        order.setId(java.util.UUID.fromString(orderId));
+        order.setId(fromString(orderId));
         order.setPizzaType(PizzaType.valueOf(pizzaType));
         order.setSize(PizzaSize.valueOf(size));
         order.setStatus(OrderStatus.CREATED);
@@ -46,26 +48,49 @@ public class PizzaOrderTask {
         return "created";
     }
 
+    @LHTaskMethod("get-duration")
+    public int getDuration(String size, String type) {
+        int base = "prep".equals(type) ? 1 : 2;
+        return switch (PizzaSize.valueOf(size)) {
+            case SMALL -> base;
+            case MEDIUM -> base + 1;
+            case LARGE -> base + 2;
+        };
+    }
+
     @LHTaskMethod("confirm-payment")
     public String confirmPayment(String orderId) {
         log.info("Payment confirmed for {}", orderId);
         sleep(1);
-        orderService.updateOrderStatus(orderId, OrderStatus.PAYMENT_CONFIRMED);
+        orderService.markOrderPaid(orderId);
         return "paid";
     }
 
+    @LHTaskMethod("cancel-order")
+    public String cancelOrder(String orderId) {
+        log.info("Canceling order {}", orderId);
+        orderService.cancelOrder(orderId);
+        return "canceled";
+    }
+
+    @LHTaskMethod("notify-order-failed")
+    public String notifyOrderFailed(String orderId) {
+        log.warn("Notifying order {} failed", orderId);
+        return "notified";
+    }
+
     @LHTaskMethod("prepare-pizza")
-    public String preparePizza(String orderId) {
-        log.info("Preparing pizza for {}", orderId);
-        sleep(2);
+    public String preparePizza(String orderId, int durationSeconds) {
+        log.info("Preparing pizza for {} ({}s)", orderId, durationSeconds);
+        sleep(durationSeconds);
         orderService.updateOrderStatus(orderId, OrderStatus.PREPARING);
         return "prepared";
     }
 
     @LHTaskMethod("bake-pizza")
-    public String bakePizza(String orderId) {
-        log.info("Baking pizza for {}", orderId);
-        sleep(3);
+    public String bakePizza(String orderId, int durationSeconds) {
+        log.info("Baking pizza for {} ({}s)", orderId, durationSeconds);
+        sleep(durationSeconds);
         orderService.updateOrderStatus(orderId, OrderStatus.BAKED);
         return "baked";
     }

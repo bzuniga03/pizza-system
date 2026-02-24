@@ -25,6 +25,9 @@ public class Order {
     @Column(nullable = false)
     private OrderStatus status = OrderStatus.CREATED;
 
+    @Column(name = "is_paid", nullable = false)
+    private boolean paid = false;
+
     @Column(name = "wf_run_id")
     private String wfRunId;
 
@@ -66,6 +69,14 @@ public class Order {
 
     public void setStatus(OrderStatus status) {
         this.status = status;
+    }
+
+    public boolean isPaid() {
+        return paid;
+    }
+
+    public void setPaid(boolean paid) {
+        this.paid = paid;
     }
 
     public String getWfRunId() {

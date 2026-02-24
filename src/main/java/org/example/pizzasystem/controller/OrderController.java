@@ -2,6 +2,7 @@ package org.example.pizzasystem.controller;
 
 import org.example.pizzasystem.dto.CreateOrderRequest;
 import org.example.pizzasystem.dto.OrderResponse;
+import org.example.pizzasystem.dto.ValidatePaymentRequest;
 import org.example.pizzasystem.service.OrderService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -42,5 +43,13 @@ public class OrderController {
     public ResponseEntity<OrderResponse> createOrder(@Valid @RequestBody CreateOrderRequest request) {
         OrderResponse response = orderService.createOrder(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @PostMapping("/{id}/validate-payment")
+    public ResponseEntity<OrderResponse> validatePayment(
+            @PathVariable UUID id,
+            @Valid @RequestBody ValidatePaymentRequest request) {
+        OrderResponse response = orderService.validatePayment(id, request.status());
+        return ResponseEntity.ok(response);
     }
 }

@@ -4,6 +4,7 @@ CREATE TABLE orders
     pizza_type VARCHAR(32) NOT NULL,
     size       VARCHAR(32) NOT NULL,
     status     VARCHAR(32) NOT NULL,
+    is_paid    BOOLEAN     NOT NULL DEFAULT FALSE,
     wf_run_id  VARCHAR(255),
     created_at TIMESTAMP   NOT NULL DEFAULT CURRENT_TIMESTAMP
 );

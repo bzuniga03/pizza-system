@@ -13,6 +13,7 @@ public record OrderResponse(
         PizzaType pizzaType,
         PizzaSize size,
         OrderStatus status,
+        boolean paid,
         String wfRunId,
         Instant createdAt
 ) {
@@ -22,6 +23,7 @@ public record OrderResponse(
                 order.getPizzaType(),
                 order.getSize(),
                 order.getStatus(),
+                order.isPaid(),
                 order.getWfRunId(),
                 order.getCreatedAt()
         );
@@ -33,6 +35,7 @@ public record OrderResponse(
                 request.pizzaType(),
                 request.size(),
                 OrderStatus.CREATED,
+                false,
                 wfRunId,
                 Instant.now()
         );

@@ -3,16 +3,17 @@ package org.example.pizzasystem.service;
 import io.grpc.Status;
 import io.grpc.StatusRuntimeException;
 import io.littlehorse.sdk.common.LHLibUtil;
+import io.littlehorse.sdk.common.proto.*;
 import io.littlehorse.sdk.common.proto.LittleHorseGrpc.LittleHorseBlockingStub;
-import io.littlehorse.sdk.common.proto.RunWfRequest;
-import io.littlehorse.sdk.common.proto.WfRun;
 import jakarta.transaction.Transactional;
 import org.example.pizzasystem.domain.Order;
 import org.example.pizzasystem.domain.OrderStatus;
+import org.example.pizzasystem.domain.PaymentStatus;
 import org.example.pizzasystem.dto.CreateOrderRequest;
 import org.example.pizzasystem.dto.OrderResponse;
 import org.example.pizzasystem.exception.OrderAlreadyExistsException;
 import org.example.pizzasystem.exception.OrderNotFoundException;
+import org.example.pizzasystem.exception.PaymentValidationException;
 import org.example.pizzasystem.exception.WorkflowServiceException;
 import org.example.pizzasystem.repository.OrderRepository;
 import org.example.pizzasystem.workflow.PizzaOrderWorkflow;
@@ -82,5 +83,53 @@ public class OrderService {
             order.setStatus(status);
             orderRepository.save(order);
         });
+    }
+
+    public OrderResponse validatePayment(UUID orderId, PaymentStatus status) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new OrderNotFoundException(orderId.toString()));
+
+        if (order.isPaid()) {
+            throw new PaymentValidationException("Payment already validated for order: " + orderId);
+        }
+        if (order.getStatus() != OrderStatus.CREATED) {
+            throw new PaymentValidationException(
+                    "Cannot validate payment: order is in status " + order.getStatus());
+        }
+
+        if (status != PaymentStatus.SUCCESSFUL) {
+            PutExternalEventRequest eventRequest = PutExternalEventRequest.newBuilder()
+                    .setWfRunId(WfRunId.newBuilder().setId(order.getWfRunId()))
+                    .setExternalEventDefId(ExternalEventDefId.newBuilder().setName(PizzaOrderWorkflow.PAYMENT_CANCELED_EVENT))
+                    .setContent(LHLibUtil.objToVarVal("canceled"))
+                    .setGuid(java.util.UUID.randomUUID().toString())
+                    .build();
+            littleHorseBlockingStub.putExternalEvent(eventRequest);
+        }
+
+        PutExternalEventRequest eventRequest = PutExternalEventRequest.newBuilder()
+                .setWfRunId(WfRunId.newBuilder().setId(order.getWfRunId()))
+                .setExternalEventDefId(ExternalEventDefId.newBuilder().setName(PizzaOrderWorkflow.PAYMENT_VALIDATED_EVENT))
+                .setContent(LHLibUtil.objToVarVal("validated"))
+                .setGuid(java.util.UUID.randomUUID().toString())
+                .build();
+        littleHorseBlockingStub.putExternalEvent(eventRequest);
+
+        return OrderResponse.from(order);
+    }
+
+    @Transactional
+    public void markOrderPaid(String orderId) {
+        UUID id = UUID.fromString(orderId);
+        orderRepository.findById(id).ifPresent(order -> {
+            order.setPaid(true);
+            order.setStatus(OrderStatus.PAYMENT_CONFIRMED);
+            orderRepository.save(order);
+        });
+    }
+
+    @Transactional
+    public void cancelOrder(String orderId) {
+        updateOrderStatus(orderId, OrderStatus.CANCELLED);
     }
 }
