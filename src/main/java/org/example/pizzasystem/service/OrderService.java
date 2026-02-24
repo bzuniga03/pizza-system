@@ -12,11 +12,13 @@ import org.example.pizzasystem.domain.OrderStatus;
 import org.example.pizzasystem.dto.CreateOrderRequest;
 import org.example.pizzasystem.dto.OrderResponse;
 import org.example.pizzasystem.exception.OrderAlreadyExistsException;
+import org.example.pizzasystem.exception.OrderNotFoundException;
 import org.example.pizzasystem.exception.WorkflowServiceException;
 import org.example.pizzasystem.repository.OrderRepository;
 import org.example.pizzasystem.workflow.PizzaOrderWorkflow;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -59,6 +61,18 @@ public class OrderService {
     @Transactional
     public void saveOrder(Order order) {
         orderRepository.save(order);
+    }
+
+    public List<OrderResponse> getAllOrders() {
+        return orderRepository.findAll().stream()
+                .map(OrderResponse::from)
+                .toList();
+    }
+
+    public OrderResponse getOrderById(UUID id) {
+        Order order = orderRepository.findById(id)
+                .orElseThrow(() -> new OrderNotFoundException(id.toString()));
+        return OrderResponse.from(order);
     }
 
     @Transactional
