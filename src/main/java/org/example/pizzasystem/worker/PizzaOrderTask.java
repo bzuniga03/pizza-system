@@ -7,12 +7,16 @@ import org.example.pizzasystem.domain.OrderStatus;
 import org.example.pizzasystem.domain.PizzaSize;
 import org.example.pizzasystem.domain.PizzaType;
 import org.example.pizzasystem.service.OrderService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import java.util.concurrent.TimeUnit;
 
 @Component
 public class PizzaOrderTask {
+
+    private static final Logger log = LoggerFactory.getLogger(PizzaOrderTask.class);
 
     private final OrderService orderService;
 
@@ -31,7 +35,7 @@ public class PizzaOrderTask {
 
     @LHTaskMethod("create-order")
     public String createOrder(String orderId, String pizzaType, String size, WorkerContext workerContext) {
-        System.out.println("Created order " + orderId + ": " + pizzaType + " " + size);
+        log.info("Created order {}: {} {}", orderId, pizzaType, size);
         Order order = new Order();
         order.setId(java.util.UUID.fromString(orderId));
         order.setPizzaType(PizzaType.valueOf(pizzaType));
@@ -44,7 +48,7 @@ public class PizzaOrderTask {
 
     @LHTaskMethod("confirm-payment")
     public String confirmPayment(String orderId) {
-        System.out.println("Payment confirmed for " + orderId);
+        log.info("Payment confirmed for {}", orderId);
         sleep(1);
         orderService.updateOrderStatus(orderId, OrderStatus.PAYMENT_CONFIRMED);
         return "paid";
@@ -52,7 +56,7 @@ public class PizzaOrderTask {
 
     @LHTaskMethod("prepare-pizza")
     public String preparePizza(String orderId) {
-        System.out.println("Preparing pizza for " + orderId);
+        log.info("Preparing pizza for {}", orderId);
         sleep(2);
         orderService.updateOrderStatus(orderId, OrderStatus.PREPARING);
         return "prepared";
@@ -60,7 +64,7 @@ public class PizzaOrderTask {
 
     @LHTaskMethod("bake-pizza")
     public String bakePizza(String orderId) {
-        System.out.println("Baking pizza for " + orderId);
+        log.info("Baking pizza for {}", orderId);
         sleep(3);
         orderService.updateOrderStatus(orderId, OrderStatus.BAKED);
         return "baked";
@@ -68,7 +72,7 @@ public class PizzaOrderTask {
 
     @LHTaskMethod("deliver-pizza")
     public String deliverPizza(String orderId) {
-        System.out.println("Delivered pizza for " + orderId);
+        log.info("Delivered pizza for {}", orderId);
         orderService.updateOrderStatus(orderId, OrderStatus.DELIVERED);
         return "delivered";
     }
