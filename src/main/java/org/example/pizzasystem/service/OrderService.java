@@ -1,5 +1,7 @@
 package org.example.pizzasystem.service;
 
+import io.grpc.Status;
+import io.grpc.StatusRuntimeException;
 import io.littlehorse.sdk.common.LHLibUtil;
 import io.littlehorse.sdk.common.proto.LittleHorseGrpc.LittleHorseBlockingStub;
 import io.littlehorse.sdk.common.proto.RunWfRequest;
@@ -9,6 +11,8 @@ import org.example.pizzasystem.domain.Order;
 import org.example.pizzasystem.domain.OrderStatus;
 import org.example.pizzasystem.dto.CreateOrderRequest;
 import org.example.pizzasystem.dto.OrderResponse;
+import org.example.pizzasystem.exception.OrderAlreadyExistsException;
+import org.example.pizzasystem.exception.WorkflowServiceException;
 import org.example.pizzasystem.repository.OrderRepository;
 import org.example.pizzasystem.workflow.PizzaOrderWorkflow;
 import org.springframework.stereotype.Service;
@@ -28,17 +32,28 @@ public class OrderService {
     }
 
     public OrderResponse createOrder(CreateOrderRequest request) {
+        String orderIdStr = request.orderId().toString();
         RunWfRequest wfRequest = RunWfRequest.newBuilder()
                 .setWfSpecName(PizzaOrderWorkflow.WF_SPEC_NAME)
-                .putVariables("order-id", LHLibUtil.objToVarVal(request.orderId().toString()))
+                .setId(orderIdStr)
+                .putVariables("order-id", LHLibUtil.objToVarVal(orderIdStr))
                 .putVariables("pizza-type", LHLibUtil.objToVarVal(request.pizzaType().name()))
                 .putVariables("size", LHLibUtil.objToVarVal(request.size().name()))
                 .build();
 
-        WfRun wfRun = littleHorseBlockingStub.runWf(wfRequest);
-        String wfRunId = wfRun.getId().getId();
-
-        return OrderResponse.from(request, wfRunId);
+        try {
+            WfRun wfRun = littleHorseBlockingStub.runWf(wfRequest);
+            String wfRunId = wfRun.getId().getId();
+            return OrderResponse.from(request, wfRunId);
+        } catch (StatusRuntimeException e) {
+            if (e.getStatus().getCode() == Status.Code.ALREADY_EXISTS) {
+                throw new OrderAlreadyExistsException(orderIdStr);
+            }
+            String description = e.getStatus().getDescription();
+            throw new WorkflowServiceException(
+                    "Workflow service error: " + (description != null ? description : e.getStatus().getCode()),
+                    e);
+        }
     }
 
     @Transactional
