@@ -11,6 +11,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
 
 import static java.util.UUID.*;
@@ -19,6 +20,8 @@ import static java.util.UUID.*;
 public class PizzaOrderTask {
 
     private static final Logger log = LoggerFactory.getLogger(PizzaOrderTask.class);
+
+    private static final double PREP_FAILURE_PROBABILITY = 0.5;
 
     private final OrderService orderService;
 
@@ -81,6 +84,10 @@ public class PizzaOrderTask {
 
     @LHTaskMethod("prepare-pizza")
     public String preparePizza(String orderId, int durationSeconds) {
+        if (ThreadLocalRandom.current().nextDouble() < PREP_FAILURE_PROBABILITY) {
+            log.warn("Prepare pizza failed randomly for order {}", orderId);
+            throw new RuntimeException("Prepare pizza failed (random failure)");
+        }
         log.info("Preparing pizza for {} ({}s)", orderId, durationSeconds);
         sleep(durationSeconds);
         orderService.updateOrderStatus(orderId, OrderStatus.PREPARING);

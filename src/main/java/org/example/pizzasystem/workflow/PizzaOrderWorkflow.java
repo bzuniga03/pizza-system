@@ -1,5 +1,6 @@
 package org.example.pizzasystem.workflow;
 
+import io.littlehorse.sdk.common.proto.VariableMutationType;
 import io.littlehorse.sdk.wfsdk.*;
 
 public class PizzaOrderWorkflow {
@@ -7,8 +8,6 @@ public class PizzaOrderWorkflow {
     public static final String WF_SPEC_NAME = "pizza-order";
     public static final String PAYMENT_VALIDATED_EVENT = "payment-validated";
     public static final String PAYMENT_CANCELED_EVENT = "payment-canceled";
-    public static final String PREP_FAILED = "prep-failed";
-    public static final String BAKE_FAILED = "bake-failed";
 
     public static Workflow getWorkflow() {
         return Workflow.newWorkflow(WF_SPEC_NAME, PizzaOrderWorkflow::wfLogic);
@@ -33,12 +32,19 @@ public class PizzaOrderWorkflow {
             TaskNodeOutput preparationDuration = handler.execute("get-duration", size, prepType);
 
             prepDuration.assign(preparationDuration);
-            handler.execute("prepare-pizza", orderId, prepDuration);
+            WfRunVariable prepFailed = handler.declareBool("prep-failed-flag").withDefault(false);
+            TaskNodeOutput preparePizzaOutput = handler.execute("prepare-pizza", orderId, prepDuration).withRetries(3);
+            handler.handleError(preparePizzaOutput, errorHandler -> {
+                errorHandler.execute("cancel-order", orderId);
+                errorHandler.mutate(prepFailed, VariableMutationType.ASSIGN, true);
+            });
 
-            TaskNodeOutput bakingDuration = handler.execute("get-duration", size, bakeType);
-            bakeDuration.assign(bakingDuration);
-            handler.execute("bake-pizza", orderId, bakeDuration);
-            handler.execute("deliver-pizza", orderId);
+            handler.doIf(prepFailed.isEqualTo(false), successHandler -> {
+                TaskNodeOutput bakingDuration = successHandler.execute("get-duration", size, bakeType);
+                bakeDuration.assign(bakingDuration);
+                successHandler.execute("bake-pizza", orderId, bakeDuration);
+                successHandler.execute("deliver-pizza", orderId);
+            });
         });
     }
 
